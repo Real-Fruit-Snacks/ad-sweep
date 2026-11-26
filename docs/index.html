@@ -116,12 +116,14 @@
                 <p class="why">IPv4 and IPv6 CIDR sizes are calculated before iteration. Ordinary hyphenated hostnames stay valid, while malformed range octets are rejected.</p></li>
             <li><span class="ch">Credential control</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>-C</code></span>
                 <p class="why">Passwords, NT hashes, AES keys, credential caches, and anonymous sessions normalize into one model. Secret whitespace is preserved and conflicting modes fail before launch.</p></li>
+            <li><span class="ch">Failure budget</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--fail-limit</code></span>
+                <p class="why">Recorded authentication failures plus in-flight attempts never exceed the configured limit. A limit of one serializes attempts across all target workers.</p></li>
             <li><span class="ch">Central commands</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--nxc</code></span>
                 <p class="why">Every module receives the same SMB port, DNS server, DNS-over-TCP, verbosity, and process-deadline settings. There is no hidden direct-socket prescan.</p></li>
         </ul>
         <ul class="ck spec">
             <li><span class="ch">Isolated reports</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--json</code></span>
-                <p class="why">Target identity, module output, duration, exit status, and errors stay together. Reports distinguish success, partial, failed, timed-out, skipped, and cancelled work.</p></li>
+                <p class="why">Target identity, module output, duration, exit status, and errors stay together. New reports use owner-only permissions on Unix and never overwrite an existing file.</p></li>
             <li><span class="ch">Cancellation</span><span class="ld" aria-hidden="true"></span><span class="rs">Ctrl+C</span>
                 <p class="why">Queued targets do not start after cancellation, and tracked direct children are terminated. NetExec subprocess-tree handling remains an integration-test item.</p></li>
             <li><span class="ch">RFS terminal output</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>NO_COLOR</code></span>
@@ -135,12 +137,12 @@
     <p class="intro">The test suite uses real binary checks and a mocked NetExec runner. That distinction matters: unit tests cannot prove directory results or third-party protocol compatibility.</p>
     <div class="cols">
         <ul class="ck" aria-label="Checks run">
-            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Windows regression suite</span><span class="ld" aria-hidden="true"></span><span class="rs">Passed</span>
-                <p class="why">Target and credential fixtures, command redaction, credential stopping rules, ordered reports, JSON safety, real CLI exit codes, and direct-child timeout/cancellation all run locally.</p></li>
-            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Kali Linux regression suite</span><span class="ld" aria-hidden="true"></span><span class="rs">Passed</span>
-                <p class="why">The same 36 active tests passed inside Kali WSL with Rust 1.100.0. The isolated subprocess helper is intentionally excluded from ordinary test runs.</p></li>
+            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Windows regression suite</span><span class="ld" aria-hidden="true"></span><span class="rs">39 passed</span>
+                <p class="why">The 39 active tests cover target and credential fixtures, redaction, failure-budget concurrency, ordered reports, JSON safety, real CLI exit codes, and direct-child timeout/cancellation.</p></li>
+            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Kali Linux regression suite</span><span class="ld" aria-hidden="true"></span><span class="rs">40 passed</span>
+                <p class="why">The 40 active tests passed inside Kali WSL with Rust 1.100.0, including owner-only report permissions. The isolated subprocess helper is intentionally excluded from ordinary test runs.</p></li>
             <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Rust quality gates</span><span class="ld" aria-hidden="true"></span><span class="rs">Passed</span>
-                <p class="why"><code>cargo fmt --check</code>, strict Clippy with warnings denied, and the full test suite are also wired into Windows and Ubuntu CI.</p></li>
+                <p class="why"><code>cargo fmt --check</code>, strict Clippy with warnings denied, and the full test suite passed on Windows and Kali. Windows and Ubuntu CI run the same gates.</p></li>
             <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Documentation browser checks</span><span class="ld" aria-hidden="true"></span><span class="rs">Passed</span>
                 <p class="why">Dark and light themes, four viewport widths, navigation, clipboard controls, replay, touch targets, network requests, and console output were checked in Chromium.</p></li>
         </ul>
@@ -157,7 +159,7 @@
     <h2 id="issues-h">Known issues</h2>
     <ul class="plain">
         <li>This is not yet feature-complete. Maelstrom's remaining enumeration modules, active operations, protocol modules, and copy-paste exports are intentionally absent.</li>
-        <li>Fail-limit budgets and scan-wide lockout controls are not implemented. Use a dedicated lab credential set and keep target parallelism conservative.</li>
+        <li>The failure budget only counts recognized NetExec authentication error strings. It is not an account-lockout prevention guarantee; validate classification and domain policy behavior in a dedicated lab.</li>
         <li>Direct child cancellation is tested; descendant processes and proxy wrappers require additional Windows and Linux integration coverage.</li>
         <li>Reports can contain sensitive usernames, hostnames, and directory findings even though supplied password, hash, and AES-key values are redacted.</li>
         <li>The <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/MAELSTROM-AUDIT.md">replacement audit</a> records source-confirmed defects separately from runtime-confirmed defects and lab-only unknowns.</li>

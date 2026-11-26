@@ -202,14 +202,17 @@ pub enum ReportError {
 
 pub fn write_json_new(path: &Path, report: &ScanReport) -> Result<(), ReportError> {
     let display_path = path.display().to_string();
-    let file: File = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(path)
-        .map_err(|source| ReportError::Create {
-            path: display_path.clone(),
-            source,
-        })?;
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let file: File = options.open(path).map_err(|source| ReportError::Create {
+        path: display_path.clone(),
+        source,
+    })?;
     let mut writer = BufWriter::new(file);
     serde_json::to_writer_pretty(&mut writer, report)?;
     writer

@@ -264,3 +264,112 @@ fn already_signalled_cancellation_short_circuits_before_mock_calls() {
     assert_eq!(runner.call_count(), 0);
     assert_eq!(report.status, TargetStatus::Cancelled);
 }
+
+#[test]
+fn fail_limit_stops_new_authentication_across_parallel_targets() {
+    let (report, runner) = run(
+        vec![
+            "ad-sweep",
+            "10.0.0.1-4",
+            "--workers",
+            "4",
+            "--fail-limit",
+            "1",
+            "--module",
+            "target-info,shares",
+        ],
+        vec![output(0, "SMB STATUS_LOGON_FAILURE")],
+    );
+    assert_eq!(runner.call_count(), 1);
+    assert_eq!(report.targets.len(), 4);
+    assert_eq!(report.status, TargetStatus::Failed);
+    assert!(report
+        .targets
+        .iter()
+        .any(|target| target.status == TargetStatus::Failed));
+    assert!(report.targets.iter().all(|target| {
+        target.status != TargetStatus::Success
+            && target
+                .error
+                .as_deref()
+                .is_some_and(|error| error.contains("failure limit"))
+    }));
+}
+
+#[test]
+fn fail_limit_one_never_overlaps_authentication_attempts() {
+    struct ProbeRunner {
+        active: std::sync::atomic::AtomicUsize,
+        peak: std::sync::atomic::AtomicUsize,
+        calls: std::sync::atomic::AtomicUsize,
+    }
+
+    impl CommandRunner for ProbeRunner {
+        fn run(
+            &self,
+            _command: &CommandSpec,
+            _timeout: Duration,
+            _cancellation: Arc<AtomicBool>,
+        ) -> ProcessOutput {
+            self.calls.fetch_add(1, Ordering::Relaxed);
+            let active = self.active.fetch_add(1, Ordering::SeqCst) + 1;
+            self.peak.fetch_max(active, Ordering::SeqCst);
+            std::thread::sleep(Duration::from_millis(30));
+            self.active.fetch_sub(1, Ordering::SeqCst);
+            output(0, "completed")
+        }
+    }
+
+    let cli = Cli::try_parse_from([
+        "ad-sweep",
+        "10.0.0.1-4",
+        "--workers",
+        "4",
+        "--fail-limit",
+        "1",
+    ])
+    .unwrap();
+    let runner = ProbeRunner {
+        active: std::sync::atomic::AtomicUsize::new(0),
+        peak: std::sync::atomic::AtomicUsize::new(0),
+        calls: std::sync::atomic::AtomicUsize::new(0),
+    };
+    let report = match execute(&cli, &runner, Arc::new(AtomicBool::new(false))).unwrap() {
+        Execution::Scan(report) => report,
+        Execution::Modules => panic!("expected scan"),
+    };
+    assert_eq!(report.status, TargetStatus::Success);
+    assert_eq!(runner.calls.load(Ordering::Relaxed), 4);
+    assert_eq!(runner.peak.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn non_authentication_failures_do_not_consume_the_fail_limit() {
+    let path = fixture("credentials.txt");
+    let (report, runner) = run(
+        vec![
+            "ad-sweep",
+            "dc01",
+            "-C",
+            path.to_str().unwrap(),
+            "--fail-limit",
+            "1",
+        ],
+        vec![output(1, "connection failed"), output(0, "valid")],
+    );
+    assert_eq!(runner.call_count(), 2);
+    assert_eq!(report.status, TargetStatus::Success);
+}
+
+#[cfg(unix)]
+#[test]
+fn json_export_uses_owner_only_permissions_on_unix() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("report.json");
+    let report = ScanReport::new(vec![TargetReport::pending("dc01".to_owned())], 0);
+    write_json_new(&path, &report).unwrap();
+    let mode = std::fs::metadata(path).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o600);
+}

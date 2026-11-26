@@ -74,3 +74,17 @@ Baseline results:
 ## Initial replacement acceptance boundary
 
 The first `ad-sweep` slice is deliberately not feature-complete. It establishes the safe execution kernel with bounded target expansion, a normalized credential model, centralized SMB command construction, per-target reports, ordered parallel target execution, direct-child timeout/cancellation, JSON export, RFS terminal output, and explicit aggregate statuses. Only `target-info`, `shares`, `users`, and `groups` are exposed initially. Additional modules require fixtures, dispatch tests, and documented NetExec compatibility before exposure.
+
+## Current implementation pass
+
+- `--fail-limit COUNT` now applies a scan-wide authentication failure budget. The implementation reserves capacity before each NetExec launch and counts recorded failures plus in-flight attempts against the limit. `--fail-limit 1` therefore serializes attempts across target workers instead of allowing parallel overshoot.
+- Only recognized NetExec authentication error strings consume the budget. Network errors and other non-authentication failures release their reservations. This classification is not a lockout-prevention guarantee and still requires live-lab validation.
+- New JSON reports use owner-only `0600` permissions on Unix while retaining create-new/no-overwrite behavior. Windows reports continue to inherit the destination ACL.
+- Regression coverage now includes parallel failure-budget enforcement, non-overlap with a limit of one, non-authentication failure handling, invalid limit values, and Unix report permissions. Windows passes 39 active tests; Kali WSL passes 40, with one intentionally ignored subprocess helper on both platforms.
+
+Remaining implementation order:
+
+1. Capture sanitized, versioned NetExec CLI fixtures and test complete process-tree cancellation on Windows and Linux.
+2. Add secret-free copy-paste exports with exact UNC and argument-vector rendering fixtures.
+3. Add proxy and certificate options only when routed behavior and secret handling can be tested end to end.
+4. Expose additional enumeration modules one at a time with output fixtures, dispatch tests, and explicit active-operation controls.

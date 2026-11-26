@@ -61,6 +61,14 @@ pub struct Cli {
     #[arg(long)]
     pub continue_on_success: bool,
 
+    /// Stop new authentication attempts after this many authentication failures
+    #[arg(
+        long,
+        value_name = "COUNT",
+        value_parser = clap::value_parser!(u64).range(1..=1_000_000)
+    )]
+    pub fail_limit: Option<u64>,
+
     /// Maximum expanded targets
     #[arg(long, default_value_t = 65_536, value_parser = parse_max_targets)]
     pub max_targets: usize,

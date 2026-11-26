@@ -190,6 +190,8 @@ fn invalid_worker_and_limit_values_are_rejected() {
         vec!["ad-sweep", "dc01", "--workers", "65"],
         vec!["ad-sweep", "dc01", "--max-targets", "0"],
         vec!["ad-sweep", "dc01", "--max-targets", "65537"],
+        vec!["ad-sweep", "dc01", "--fail-limit", "0"],
+        vec!["ad-sweep", "dc01", "--fail-limit", "1000001"],
     ] {
         assert!(Cli::try_parse_from(args).is_err());
     }
