@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Trailing spaces are intentional password-fixture data.
+tests/fixtures/credentials.txt -whitespace

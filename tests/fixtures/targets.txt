@@ -1,0 +1,6 @@
+# Target file characterization fixture
+10.0.0.1
+dc01-prod.corp.local
+10.0.0.5-7
+10.0.0.1
+2001:db8::/126

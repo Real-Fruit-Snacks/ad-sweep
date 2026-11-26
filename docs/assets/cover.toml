@@ -1,0 +1,22 @@
+name        = "ad-sweep"
+description = "Runs isolated Active Directory enumeration with NetExec"
+
+[panel]
+kind   = "flow"
+status = ["ok per-target report created"]
+
+[panel.input]
+label = "Targets"
+note  = "bounded input"
+chips = ["10.0.0.0/24", "dc01-prod"]
+tone  = "steel-ink"
+
+[panel.tool]
+label = "ad-sweep"
+note  = "isolated NetExec jobs"
+
+[panel.output]
+label = "Reports"
+note  = "ordered · structured"
+chips = ["JSON", "target-local"]
+tone  = "mint"
