@@ -319,6 +319,7 @@ code, pre {
 
 .hero-install {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.85rem;
     min-width: 0;
 }
@@ -372,6 +373,7 @@ code, pre {
 /* ---------- Section 2: Isolated-Target Execution Rack ---------- */
 .workbench {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     min-width: 0;
 }
@@ -507,6 +509,7 @@ code, pre {
 
 .rack-left {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
     align-content: start;
     padding: 1.1rem 1.15rem;
@@ -653,6 +656,7 @@ code, pre {
 /* ---------- Right Panel: Per-Target Inspector Tabs ---------- */
 .rack-right {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     gap: 0.85rem;
     padding: 1.1rem 1.15rem;
@@ -706,8 +710,19 @@ code, pre {
     min-width: 0;
 }
 
+.inspector-panels > [role="tabpanel"][hidden] {
+    pointer-events: none;
+    z-index: 0;
+}
+
+.inspector-panels > [role="tabpanel"]:not([hidden]) {
+    position: relative;
+    z-index: 1;
+}
+
 .inspector-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     height: 100%;
     min-width: 0;
@@ -718,7 +733,7 @@ code, pre {
     font-size: 0.79rem;
     line-height: 1.62;
     max-height: 30rem;
-    overflow-y: auto;
+    overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--rfs-sb-thumb) var(--rfs-code-bg);
 }
@@ -741,6 +756,7 @@ code, pre {
 /* ---------- Below-Workbench Structured Sections ---------- */
 .section-band {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     min-width: 0;
 }
