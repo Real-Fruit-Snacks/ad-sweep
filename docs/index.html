@@ -10,9 +10,9 @@
 <meta property="og:description" content="Runs isolated Active Directory enumeration with NetExec">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://real-fruit-snacks.github.io/ad-sweep/">
-<meta property="og:image" content="https://real-fruit-snacks.github.io/ad-sweep/assets/cover-dark.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="560">
+<meta property="og:image" content="https://real-fruit-snacks.github.io/ad-sweep/assets/social-dark.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="ad-sweep: bounded targets flow through isolated NetExec jobs into ordered JSON reports">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -24,9 +24,10 @@
 <link rel="preload" href="fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
+    // Dark (LX 263) default; opt-in light (LX 512) synced via rfs-theme and color-scheme across RFS pages.
     (function (d) {
         try {
-            var t = localStorage.getItem('rfs-theme');
+            var t = localStorage.getItem('rfs-theme') || localStorage.getItem('color-scheme');
             if (t === 'light' || t === 'dayshift') d.dataset.theme = 'light';
         } catch (e) {}
         if (window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('js-run');
@@ -163,7 +164,7 @@
         <li>The failure budget only counts recognized NetExec authentication error strings. It is not an account-lockout prevention guarantee; validate classification and domain policy behavior in a dedicated lab.</li>
         <li>Direct child cancellation is tested; descendant processes and proxy wrappers require additional Windows and Linux integration coverage.</li>
         <li>Reports can contain sensitive usernames, hostnames, and directory findings even though supplied password, hash, and AES-key values are redacted.</li>
-        <li>The <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">usage reference</a> and <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/MAELSTROM-AUDIT.md">replacement audit</a> record verification gaps, operator behavior, and acceptance boundaries.</li>
+        <li>The <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">usage reference</a> records verification gaps, operator behavior, and acceptance boundaries.</li>
     </ul>
 </section>
 </main>
