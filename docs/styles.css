@@ -48,7 +48,7 @@
 
 /* ---------- base reset & Cyclorama Dawn handbook tokens ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--rfs-bg); -webkit-text-size-adjust: 100%; }
+html { height: 100%; overflow: hidden; background: var(--rfs-bg); -webkit-text-size-adjust: 100%; }
 body {
     margin: 0; padding: 0;
     background: var(--rfs-bg); color: var(--rfs-text);
@@ -79,6 +79,7 @@ body {
 }
 :root[data-theme="light"] {
     --display: #0D0E12;
+    --on-live: #FFFFFF;
 }
 
 a {
@@ -125,8 +126,7 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 .page-scroll {
     position: relative;
     background:
-        radial-gradient(62% 46% at 14% 0%, color-mix(in oklab, var(--rfs-steel) 22%, transparent), transparent 68%),
-        radial-gradient(56% 42% at 88% 4%, color-mix(in oklab, var(--rfs-beacon) 15%, transparent), transparent 68%),
+        linear-gradient(125deg var(--rfs-in-oklab), color-mix(in oklab, var(--rfs-steel) 16%, transparent) 0%, transparent 48%, color-mix(in oklab, var(--rfs-beacon) 12%, transparent) 100%),
         var(--ground);
 }
 @media (prefers-reduced-motion: no-preference) { .page-scroll { scroll-behavior: smooth; } }
@@ -303,7 +303,7 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 .copy {
     flex: none;
     font: 600 .74rem/1 var(--rfs-font-mono); letter-spacing: .06em; text-transform: uppercase;
-    color: #FFFFFF; background: var(--rfs-horizon-gradient); border: 0;
+    color: #FFFFFF; background: var(--rfs-horizon-gradient); background-origin: border-box; background-clip: border-box; border: 0;
     min-width: 5.5rem; min-height: 44px; padding: 0 .95rem;
     cursor: pointer; white-space: nowrap;
     transition: filter 150ms var(--ease);
@@ -418,7 +418,7 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
     .rfs-shell { height: auto; overflow: visible; }
     .rfs-scroll-region { overflow: visible; }
     .top, .replay, .copy, .rfs-skip { display: none !important; }
-    body, html { background: #fff; color: #000; }
+    body, html { height: auto !important; overflow: visible !important; background: #fff; color: #000; }
     .js-run .screen .ln { visibility: visible; }
 }
 
@@ -432,7 +432,7 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 .screen .i { color: #74B8E8; }
 .screen .a { color: #FFC247; }
 .is-sweep .ck li[data-state="live"] .why code {
-    background: rgba(5, 5, 7, 0.14);
-    border-color: rgba(5, 5, 7, 0.35);
+    background: color-mix(in oklab, var(--on-live) 14%, transparent);
+    border-color: color-mix(in oklab, var(--on-live) 36%, transparent);
     color: var(--on-live);
 }
