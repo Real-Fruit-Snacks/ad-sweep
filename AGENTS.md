@@ -7,10 +7,20 @@ This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyc
 2. **Plain, specific, honest voice:** No emoji, no hype copy, no exclamation marks in headings or descriptions.
 3. **Verifiable outputs:** Every command and UI state displays plain inputs, outputs, and explicit status words (`[ok]`, `[!]`, `[x]`, `[i]`).
 
-## Brand & UI Rules
-- Dark mode `#050507` is the explicit web default; light mode `#F5F7F9` is opt-in.
-- Palette: Glacial Steel `#1F547A` and Maritime Beacon Orange `#F06E2B`. Gradients interpolate in Cartesian `in oklab`.
-- Self-host Big Shoulders Stencil, Albert Sans, and Azeret Mono. Load `rfs.css` followed by `rfs-components.css`.
-- CLIs respect non-empty `NO_COLOR`, `TERM=dumb`, and non-TTY stdout. Keep `[i]`, `[ok]`, `[x]`, and `[!]` meaningful without color. Exit `0` on success, `1` on runtime failure, and `2` on invalid usage.
-- Never print credentials, hashes, AES keys, certificate passwords, or unredacted command lines in diagnostics.
-- Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` before publishing changes.
+## Brand & UI Rules (Summary of `rfs-brand/brand/BRAND-RULES.md`)
+- **Theme & Motion:** Dark mode (`#050507`, `LX 263`) is the explicit default on every page (`<meta name="color-scheme" content="dark">`); Light (`#F5F7F9`, `LX 512`) is an opt-in toggle. Keep browser animations and transitions enabled by default (do not turn them off by default).
+- **Palette:** Glacial Steel `#1F547A` + Maritime Beacon Orange `#F06E2B`. Always interpolate gradients in Cartesian `in oklab` (never polar `in oklch`).
+- **Typography:** Self-hosted `Big Shoulders Stencil` (display), `Albert Sans` (UI/prose), `Azeret Mono` (code/CLI).
+- **Web UIs & Icons:** Load `rfs.css` then `rfs-components.css`; use the 60-icon Precision Silkscreen sprite `rfs-icons.svg` (`24×24`, `1.75px` `square`/`miter`, recolorable via `.rfs-icon-{steel,beacon,ok,warn,fail,horizon}`).
+- **Code Blocks:** Always display a language header + syntax coloring (`.rfs-code-card` + `.rfs-tok-*`) and wrap by default (`pre-wrap`, `overflow-wrap: anywhere`; `.rfs-code-scroll` opt-in).
+- **Badges & Chips:** `D · Terminal Token` (`4px` recessed `code-bg`, `1px` border, bracketed `.k` prefix) — zero `99px` capsule pills or status dots.
+- **Scrollbars:** Never extend a vertical scrollbar to the top edge alongside a top header — use `.rfs-shell` + `.rfs-shell-header` + `.rfs-scroll-region`.
+- **Modals & Toasts:** Strictly forbid `window.alert()`, `window.confirm()`, and `window.prompt()`. Use branded native `<dialog class="rfs-dialog">` modals, and always prompt destructive actions (delete/clear/reset/overwrite) with `<dialog class="rfs-dialog is-destructive">`, `autofocus` on **Cancel**, and `.rfs-btn-fault` confirm. Tint toasts by semantic status (`.rfs-toast.is-{ok,warn,fail,info}`).
+- **CLIs:** Respect `NO_COLOR` and non-TTY stdout, keep bracketed ASCII prefixes (`[ok]`, `[!]`, `[x]`, `[i]`), and exit `0` (ok), `1` (runtime), `2` (usage).
+- **README & Docs:** Keep `README.md` ultra-minimal (40–60 lines: title, `≤ 60`-char one-liner, cover, quick install/run, 3–5 bullets, `docs/` links, license). Move full usage, configuration, architecture, troubleshooting, and dev/build docs into versioned `docs/*.md` files (never GitHub Wiki).
+
+## Repository & Security Guardrails
+- **Secrets & Redaction:** Never print credentials, passwords, NT hashes, AES keys, certificate passwords, or unredacted NetExec command lines in diagnostics, logs, or captured output. Keep command redaction enforced at the central NetExec command boundary (`src/netexec.rs`).
+- **Authorized Scope & Execution Safety:** Keep target expansion arithmetically bounded before iteration, keep credential attempts sequential per target, never overwrite existing report files, and keep active operations opt-in.
+- **CLI Contract:** Respect non-empty `NO_COLOR`, `TERM=dumb`, `--no-color`, and non-TTY stdout. Keep `[i]`, `[ok]`, `[x]`, and `[!]` meaningful without color. Exit `0` on complete success, `1` on runtime/partial/cancelled failure, and `2` on invalid usage.
+- **Verification:** Run `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings`, and `cargo test --locked --all-targets` before publishing changes.

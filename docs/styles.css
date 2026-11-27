@@ -431,3 +431,8 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 .is-sweep .top-nav a { display: inline-flex; align-items: center; }
 .screen .i { color: #74B8E8; }
 .screen .a { color: #FFC247; }
+.is-sweep .ck li[data-state="live"] .why code {
+    background: rgba(5, 5, 7, 0.14);
+    border-color: rgba(5, 5, 7, 0.35);
+    color: var(--on-live);
+}

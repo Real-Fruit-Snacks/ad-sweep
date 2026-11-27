@@ -43,7 +43,7 @@
     <div class="wrap top-inner">
         <a class="brand" href="https://real-fruit-snacks.github.io/">
             <img class="brand-tile" src="icon.svg" alt="" width="28" height="28">
-            <span class="brand-text">AD_SWEEP</span>
+            <span class="brand-text">AD-SWEEP</span>
         </a>
         <nav class="top-nav" aria-label="Links">
             <a href="#what">What's in it</a>
@@ -67,17 +67,17 @@
         <div>
             <h1 class="title" id="top-h">ad-sweep</h1>
             <p class="lead">Runs isolated Active Directory enumeration with NetExec</p>
-            <p class="sub">A ground-up Rust replacement for Maelstrom, built around bounded target expansion, sequential credential attempts, isolated per-target state, cancellable processes, and ordered reports. This first slice implements four SMB modules rather than claiming feature parity. For authorized security testing with explicit written permission only.</p>
+            <p class="sub">A standalone Rust CLI wrapper around local NetExec, built for bounded target expansion, sequential credential attempts, isolated per-target state, cancellable processes, and ordered reports. The current release implements four SMB modules (<code>target-info</code>, <code>shares</code>, <code>users</code>, and <code>groups</code>). For authorized security testing with explicit written permission only.</p>
             <ol class="ck steps" id="errand-ck" aria-label="Quick start, from targets to reports">
-                <li id="quickstart" data-state="todo"><span class="box" aria-hidden="true"></span><span class="ch">Targets</span><span class="ld" aria-hidden="true"></span><span class="rs">Bounded</span>
-                    <div class="act"><div class="cmd"><code>ad-sweep 10.0.0.1-2 --module target-info</code><button class="copy" type="button" data-copy="ad-sweep 10.0.0.1-2 --module target-info">Copy</button></div>
-                    <p class="why">Use an IP, hostname, CIDR, IPv4 range, or an existing target file. Oversize networks are rejected before address iteration. NetExec must be installed separately and available as <code>nxc</code>.</p></div></li>
-                <li data-step="2" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Authenticate</span><span class="ld" aria-hidden="true"></span><span class="rs">Sequential</span>
+                <li id="quickstart" data-step="1" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Targets</span><span class="ld" aria-hidden="true"></span><span class="rs">Bounded</span>
+                    <div class="act"><div class="cmd"><code>ad-sweep 10.0.0.1-2 --module target-info</code><button class="copy" type="button" data-copy="ad-sweep 10.0.0.1-2 --module target-info">Copy</button></div></div>
+                    <p class="why">Use an IP, hostname, CIDR, IPv4 range, or an existing target file. Oversize networks are rejected before address iteration. NetExec must be installed separately and available as <code>nxc</code>.</p></li>
+                <li data-step="2" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Enumerate</span><span class="ld" aria-hidden="true"></span><span class="rs">Isolated</span>
                     <div class="act"><div class="cmd"><code>ad-sweep dc01 -u alice -p 'LabPassword123' --module shares,users</code><button class="copy" type="button" data-copy="ad-sweep dc01 -u alice -p 'LabPassword123' --module shares,users">Copy</button></div></div>
-                    <p class="why">Credential files are tried one at a time per target. The first credential completing all selected modules stops the attempt sequence unless <code>--continue-on-success</code> is explicit.</p></li>
+                    <p class="why">Runs <code>target-info</code> anonymously by default, or selects SMB modules with single credentials or <code>-C</code> files tried sequentially per target. The first complete credential stops attempts unless <code>--continue-on-success</code> is explicit.</p></li>
                 <li data-step="3" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Report</span><span class="ld" aria-hidden="true"></span><span class="rs">Ordered</span>
                     <div class="act"><div class="cmd"><code>ad-sweep 10.0.0.1-2 --output results.json</code><button class="copy" type="button" data-copy="ad-sweep 10.0.0.1-2 --output results.json">Copy</button></div></div>
-                    <p class="why">Each target owns its module records. JSON output preserves target order and never overwrites an existing report.</p></li>
+                    <p class="why">Each target owns its module records. Human output and <code>--json</code> or <code>--output</code> reports preserve input target order and never overwrite an existing file.</p></li>
             </ol>
             <p class="closeout">One execution plan, one report per target</p>
         </div>
@@ -85,15 +85,16 @@
         <figure class="display" aria-labelledby="session-cap">
             <div class="screenbox">
                 <p class="bar" aria-hidden="true"><b>A mocked run</b><span>no network</span></p>
-<pre class="screen" id="screen" tabindex="0" aria-label="A mocked ad-sweep run with two targets and ordered output"><code><span class="ln"><span class="p">$</span> <span class="t">ad-sweep 10.0.0.1-2 --module target-info</span></span>
-<span class="ln o">[i] ad-sweep v0.1.0 · 2 target(s)</span>
-<span class="ln o">[ok] 10.0.0.1 · 18 ms</span>
-<span class="ln o">[ok] 10.0.0.1 · target-info · anonymous · success · 17 ms</span>
-<span class="ln o">[i] mocked NetExec result for 10.0.0.1</span>
-<span class="ln" data-step="2"><span class="s">[ok]</span> 10.0.0.2 · 21 ms</span>
-<span class="ln o">[ok] 10.0.0.2 · target-info · anonymous · success · 20 ms</span>
-<span class="ln o">[i] mocked NetExec result for 10.0.0.2</span>
-<span class="ln" data-step="3"><span class="s">[ok]</span> scan completed</span>
+<pre class="screen" id="screen" tabindex="0" aria-label="A mocked ad-sweep run with two targets and ordered output"><code><span class="ln"><span class="p">$</span> <span class="t">ad-sweep 10.0.0.1-2 --module target-info --output results.json</span></span>
+<span class="ln" data-step="1"><span class="i">[i]</span> ad-sweep v0.1.0 · 2 target(s)</span>
+<span class="ln"><span class="s">[ok]</span> 10.0.0.1 · 18 ms</span>
+<span class="ln"><span class="s">[ok]</span> 10.0.0.1 · target-info · anonymous · success · 17 ms</span>
+<span class="ln o"><span class="i">[i]</span> mocked NetExec result for 10.0.0.1</span>
+<span class="ln"><span class="s">[ok]</span> 10.0.0.2 · 21 ms</span>
+<span class="ln"><span class="s">[ok]</span> 10.0.0.2 · target-info · anonymous · success · 20 ms</span>
+<span class="ln o" data-step="2"><span class="i">[i]</span> mocked NetExec result for 10.0.0.2</span>
+<span class="ln"><span class="s">[ok]</span> scan completed</span>
+<span class="ln" data-step="3"><span class="s">[ok]</span> report written to results.json</span>
 
 <span class="ln"><span class="p">$</span> <span class="t">ad-sweep --version</span></span>
 <span class="ln o">ad-sweep v0.1.0</span>
@@ -109,7 +110,7 @@
 
 <section class="card ref" id="what" aria-labelledby="what-h">
     <h2 id="what-h">What's in it</h2>
-    <p class="intro">The initial boundary is deliberate: <code>target-info</code>, <code>shares</code>, <code>users</code>, and <code>groups</code>. More modules require fixtures and dispatch tests before they appear in the interface.</p>
+    <p class="intro">The initial boundary is deliberate: <code>target-info</code>, <code>shares</code>, <code>users</code>, and <code>groups</code>. More modules require fixtures and dispatch tests before they appear in the interface. See the <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">usage and CLI reference</a> for full flag, target, and exit-code details.</p>
     <div class="cols">
         <ul class="ck spec">
             <li><span class="ch">Bounded targets</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--max-targets</code></span>
@@ -158,18 +159,18 @@
 <section class="card ref limits" id="issues" aria-labelledby="issues-h">
     <h2 id="issues-h">Known issues</h2>
     <ul class="plain">
-        <li>This is not yet feature-complete. Maelstrom's remaining enumeration modules, active operations, protocol modules, and copy-paste exports are intentionally absent.</li>
+        <li>Scope is currently four SMB enumeration modules (<code>target-info</code>, <code>shares</code>, <code>users</code>, and <code>groups</code>). Additional enumeration modules, non-SMB protocols, proxy routing, certificate authentication, and copy-paste exports are not implemented yet.</li>
         <li>The failure budget only counts recognized NetExec authentication error strings. It is not an account-lockout prevention guarantee; validate classification and domain policy behavior in a dedicated lab.</li>
         <li>Direct child cancellation is tested; descendant processes and proxy wrappers require additional Windows and Linux integration coverage.</li>
         <li>Reports can contain sensitive usernames, hostnames, and directory findings even though supplied password, hash, and AES-key values are redacted.</li>
-        <li>The <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/MAELSTROM-AUDIT.md">replacement audit</a> records source-confirmed defects separately from runtime-confirmed defects and lab-only unknowns.</li>
+        <li>The <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">usage reference</a> and <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/MAELSTROM-AUDIT.md">replacement audit</a> record verification gaps, operator behavior, and acceptance boundaries.</li>
     </ul>
 </section>
 </main>
 
 <footer class="wrap foot">
     <p>MIT. For authorized security testing with explicit written permission only.</p>
-    <p><a href="https://github.com/Real-Fruit-Snacks/ad-sweep">Source</a> · <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/SECURITY.md">Security</a> · <a href="https://real-fruit-snacks.github.io/">RFS</a></p>
+    <p><a href="https://github.com/Real-Fruit-Snacks/ad-sweep">Source</a> · <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">Usage</a> · <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/SECURITY.md">Security</a> · <a href="https://real-fruit-snacks.github.io/">RFS</a></p>
 </footer>
 </div>
 
