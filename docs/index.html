@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ad-sweep: isolated Active Directory enumeration with NetExec</title>
+<title>ad-sweep — Runs isolated Active Directory enumeration with NetExec</title>
 <meta name="description" content="Runs isolated Active Directory enumeration with NetExec">
 <link rel="canonical" href="https://real-fruit-snacks.github.io/ad-sweep/">
 <meta property="og:title" content="ad-sweep">
@@ -21,39 +21,44 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#050507">
+<script>
+(function (d) {
+    try {
+        var t = localStorage.getItem('rfs-theme') || localStorage.getItem('color-scheme');
+        if (t === 'light' || t === 'dayshift') {
+            d.dataset.theme = 'light';
+            var cs = document.querySelector('meta[name="color-scheme"]');
+            if (cs) cs.content = 'light';
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc) tc.content = '#F5F7F9';
+        }
+    } catch (e) {}
+})(document.documentElement);
+</script>
 <link rel="preload" href="fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>
-    // Dark (LX 263) default; opt-in light (LX 512) synced via rfs-theme and color-scheme across RFS pages.
-    (function (d) {
-        try {
-            var t = localStorage.getItem('rfs-theme') || localStorage.getItem('color-scheme');
-            if (t === 'light' || t === 'dayshift') d.dataset.theme = 'light';
-        } catch (e) {}
-        if (window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('js-run');
-    })(document.documentElement);
-</script>
 <link rel="stylesheet" href="rfs.css">
 <link rel="stylesheet" href="rfs-components.css">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body class="rfs-shell is-sweep">
-<a class="rfs-skip" href="#quickstart">Skip to the quick start</a>
+<body class="rfs-shell">
+<a class="rfs-skip" href="#workbench">Skip to execution rack</a>
 
-<header class="rfs-shell-header top">
-    <div class="wrap top-inner">
+<header class="rfs-shell-header topbar">
+    <div class="wrap topbar-inner">
         <a class="brand" href="https://real-fruit-snacks.github.io/">
             <img class="brand-tile" src="icon.svg" alt="" width="28" height="28">
             <span class="brand-text">AD-SWEEP</span>
         </a>
-        <nav class="top-nav" aria-label="Links">
-            <a href="#what">What's in it</a>
-            <a href="#tested">Tested on</a>
-            <a href="#issues">Known issues</a>
+        <nav class="top-nav" aria-label="Page sections">
+            <a href="#workbench">Execution Rack</a>
+            <a href="#modules">Modules</a>
+            <a href="#syntax">Targets &amp; Guardrails</a>
+            <a href="#tested">Tested On</a>
             <a href="https://github.com/Real-Fruit-Snacks/ad-sweep">GitHub</a>
         </nav>
         <button class="theme-btn" type="button" id="theme" aria-pressed="false" aria-label="Switch to LX 512 light theme">
-            <span class="theme-dot" aria-hidden="true"></span>
+            <span class="theme-chip" aria-hidden="true"></span>
             <span class="t-dark">LX 263 DARK</span>
             <span class="t-light">LX 512 LIGHT</span>
         </button>
@@ -61,121 +66,409 @@
 </header>
 
 <div class="rfs-scroll-region page-scroll" id="page-scroll">
-<main class="wrap stack">
-<section class="card first" aria-labelledby="top-h">
-    <p class="runhead"><b>ad-sweep 0.1.0</b><span>Rust</span><span>NetExec, external</span><span>MIT</span></p>
-    <div class="hero">
+<main class="wrap page-stack">
+
+<section class="hero-strip" aria-labelledby="top-h">
+    <div class="hero-copy">
+        <div class="token-row" aria-label="Release metadata">
+            <span class="rfs-badge b-steel"><span class="k">[0.1.0]</span> RELEASE</span>
+            <span class="rfs-badge b-beacon"><span class="k">[RUST]</span> 1.85+ CLI</span>
+            <span class="rfs-badge b-ok"><span class="k">[NETEXEC]</span> EXTERNAL NXC</span>
+        </div>
+        <h1 class="hero-title" id="top-h">AD-SWEEP</h1>
+        <p class="hero-tagline">Runs isolated Active Directory enumeration with NetExec</p>
+        <p class="hero-intro">A local-first Rust CLI wrapper around an installed <code>nxc</code> binary. Target specifications expand with arithmetic bounds before iteration, credentials run sequentially per target under an optional scan-wide failure budget, and each host owns an isolated, redacted record in an ordered JSON report. For authorized security testing with explicit written permission only.</p>
+    </div>
+
+    <div class="hero-install">
+        <div class="rfs-code-card">
+            <div class="rfs-code-head">
+                <span class="rfs-badge b-beacon"><span class="k">[shell]</span> cargo install</span>
+                <span class="rfs-code-head-meta">source build · nxc in PATH</span>
+                <button class="rfs-btn rfs-btn-sm rfs-btn-horizon copy-btn" type="button" data-copy="git clone https://github.com/Real-Fruit-Snacks/ad-sweep.git&#10;cd ad-sweep &amp;&amp; cargo install --path .&#10;ad-sweep --list-modules">
+                    <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-copy"></use></svg>
+                    <span>Copy</span>
+                </button>
+            </div>
+            <pre class="rfs-code-block install-pre"><code><span class="rfs-tok-fn">git</span> clone <span class="rfs-tok-str">https://github.com/Real-Fruit-Snacks/ad-sweep.git</span>
+<span class="rfs-tok-kw">cd</span> ad-sweep &amp;&amp; <span class="rfs-tok-fn">cargo</span> install --path .
+<span class="rfs-tok-com"># Verify implemented SMB modules without invoking NetExec</span>
+<span class="rfs-tok-fn">ad-sweep</span> --list-modules</code></pre>
+        </div>
+        <dl class="hero-metrics" aria-label="Execution boundaries">
+            <div>
+                <dt>SMB Modules</dt>
+                <dd>4 verified</dd>
+            </div>
+            <div>
+                <dt>Target Cap</dt>
+                <dd>65,536 max</dd>
+            </div>
+            <div>
+                <dt>JSON Mode</dt>
+                <dd>0600 create-new</dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section class="workbench" id="workbench" aria-labelledby="workbench-h">
+    <div class="workbench-header">
         <div>
-            <h1 class="title" id="top-h">ad-sweep</h1>
-            <p class="lead">Runs isolated Active Directory enumeration with NetExec</p>
-            <p class="sub">A standalone Rust CLI wrapper around local NetExec, built for bounded target expansion, sequential credential attempts, isolated per-target state, cancellable processes, and ordered reports. The current release implements four SMB modules (<code>target-info</code>, <code>shares</code>, <code>users</code>, and <code>groups</code>). For authorized security testing with explicit written permission only.</p>
-            <ol class="ck steps" id="errand-ck" aria-label="Quick start, from targets to reports">
-                <li id="quickstart" data-step="1" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Targets</span><span class="ld" aria-hidden="true"></span><span class="rs">Bounded</span>
-                    <div class="act"><div class="cmd"><code>ad-sweep 10.0.0.1-2 --module target-info</code><button class="copy" type="button" data-copy="ad-sweep 10.0.0.1-2 --module target-info">Copy</button></div></div>
-                    <p class="why">Use an IP, hostname, CIDR, IPv4 range, or an existing target file. Oversize networks are rejected before address iteration. NetExec must be installed separately and available as <code>nxc</code>.</p></li>
-                <li data-step="2" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Enumerate</span><span class="ld" aria-hidden="true"></span><span class="rs">Isolated</span>
-                    <div class="act"><div class="cmd"><code>ad-sweep dc01 -u alice -p 'LabPassword123' --module shares,users</code><button class="copy" type="button" data-copy="ad-sweep dc01 -u alice -p 'LabPassword123' --module shares,users">Copy</button></div></div>
-                    <p class="why">Runs <code>target-info</code> anonymously by default, or selects SMB modules with single credentials or <code>-C</code> files tried sequentially per target. The first complete credential stops attempts unless <code>--continue-on-success</code> is explicit.</p></li>
-                <li data-step="3" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Report</span><span class="ld" aria-hidden="true"></span><span class="rs">Ordered</span>
-                    <div class="act"><div class="cmd"><code>ad-sweep 10.0.0.1-2 --output results.json</code><button class="copy" type="button" data-copy="ad-sweep 10.0.0.1-2 --output results.json">Copy</button></div></div>
-                    <p class="why">Each target owns its module records. Human output and <code>--json</code> or <code>--output</code> reports preserve input target order and never overwrite an existing file.</p></li>
-            </ol>
-            <p class="closeout">One execution plan, one report per target</p>
+            <p class="eyebrow">ISOLATED EXECUTION WORKBENCH</p>
+            <h2 class="section-title" id="workbench-h">Target-Lane Rack &amp; Per-Target JSON Inspector</h2>
+        </div>
+        <span class="rfs-badge b-steel"><span class="k">[mock]</span> LAB SIMULATION · NO NETWORK</span>
+    </div>
+
+    <div class="rack-frame">
+        <div class="rack-horizon" aria-hidden="true"></div>
+
+        <div class="rack-toolbar" role="region" aria-label="Sweep module and safety controls">
+            <div class="control-group">
+                <span class="control-label" id="modules-ctrl-label">SMB Modules (<code>--module</code>)</span>
+                <div class="chip-row" role="group" aria-labelledby="modules-ctrl-label">
+                    <button type="button" class="rfs-chip mod-chip" data-module="target-info" aria-pressed="true"><span class="k">[on]</span> target-info</button>
+                    <button type="button" class="rfs-chip mod-chip" data-module="shares" aria-pressed="true"><span class="k">[on]</span> shares</button>
+                    <button type="button" class="rfs-chip mod-chip" data-module="users" aria-pressed="true"><span class="k">[on]</span> users</button>
+                    <button type="button" class="rfs-chip mod-chip" data-module="groups" aria-pressed="true"><span class="k">[on]</span> groups</button>
+                </div>
+            </div>
+
+            <div class="control-group control-switches">
+                <label class="rfs-switch-label ctl-switch">
+                    <input id="ctl-fail-limit" type="checkbox" switch class="rfs-switch" checked>
+                    <span><code>--fail-limit 1</code></span>
+                </label>
+                <label class="rfs-switch-label ctl-switch">
+                    <input id="ctl-redact" type="checkbox" switch class="rfs-switch" checked>
+                    <span>Redact secrets</span>
+                </label>
+            </div>
+
+            <div class="control-action">
+                <button type="button" class="rfs-btn rfs-btn-horizon run-btn" id="btn-run-sweep">
+                    <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-play"></use></svg>
+                    <span>Run isolated sweep</span>
+                </button>
+            </div>
         </div>
 
-        <figure class="display" aria-labelledby="session-cap">
-            <div class="screenbox">
-                <p class="bar" aria-hidden="true"><b>A mocked run</b><span>no network</span></p>
-<pre class="screen" id="screen" tabindex="0" aria-label="A mocked ad-sweep run with two targets and ordered output"><code><span class="ln"><span class="p">$</span> <span class="t">ad-sweep 10.0.0.1-2 --module target-info --output results.json</span></span>
-<span class="ln" data-step="1"><span class="i">[i]</span> ad-sweep v0.1.0 · 2 target(s)</span>
-<span class="ln"><span class="s">[ok]</span> 10.0.0.1 · 18 ms</span>
-<span class="ln"><span class="s">[ok]</span> 10.0.0.1 · target-info · anonymous · success · 17 ms</span>
-<span class="ln o"><span class="i">[i]</span> mocked NetExec result for 10.0.0.1</span>
-<span class="ln"><span class="s">[ok]</span> 10.0.0.2 · 21 ms</span>
-<span class="ln"><span class="s">[ok]</span> 10.0.0.2 · target-info · anonymous · success · 20 ms</span>
-<span class="ln o" data-step="2"><span class="i">[i]</span> mocked NetExec result for 10.0.0.2</span>
-<span class="ln"><span class="s">[ok]</span> scan completed</span>
-<span class="ln" data-step="3"><span class="s">[ok]</span> report written to results.json</span>
+        <div class="sweep-progress-bar">
+            <label class="progress-label" for="sweep-progress" id="sweep-status">
+                <span class="rfs-badge b-warn" id="sweep-status-badge"><span class="k">[!]</span> 2/3 targets ok · 1 halted by --fail-limit 1</span>
+            </label>
+            <progress class="rfs-progress" id="sweep-progress" max="3" value="3"></progress>
+        </div>
 
-<span class="ln"><span class="p">$</span> <span class="t">ad-sweep --version</span></span>
-<span class="ln o">ad-sweep v0.1.0</span>
-<span class="ln end"><span class="p">$</span> <span class="cursor"></span></span></code></pre>
+        <div class="rack-grid">
+            <div class="rack-left">
+                <div class="panel-subhead">
+                    <span class="panel-label">Isolated Target Lanes</span>
+                    <span class="panel-meta">order preserved · click lane to inspect</span>
+                </div>
+
+                <div class="lane-list" role="group" aria-label="Target execution lanes">
+                    <button type="button" class="lane-card" data-lane="10.0.0.1" aria-pressed="true">
+                        <div class="lane-top">
+                            <div class="lane-id">
+                                <span class="lane-idx">01</span>
+                                <span class="lane-ip">10.0.0.1</span>
+                                <span class="lane-host">dc01.corp.local</span>
+                            </div>
+                            <span class="rfs-badge b-ok lane-status" data-lane-badge="10.0.0.1"><span class="k">[ok]</span> 54 ms</span>
+                        </div>
+                        <p class="lane-desc">SMBv3 · signing required · <span data-lane-count="10.0.0.1">4/4 modules ok</span></p>
+                        <div class="lane-foot">
+                            <span class="lane-meta-tag">Windows Server 2022</span>
+                            <span class="lane-meta-tag" data-lane-cred="10.0.0.1">alice (password)</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="lane-card" data-lane="10.0.0.2" aria-pressed="false">
+                        <div class="lane-top">
+                            <div class="lane-id">
+                                <span class="lane-idx">02</span>
+                                <span class="lane-ip">10.0.0.2</span>
+                                <span class="lane-host">fs01.corp.local</span>
+                            </div>
+                            <span class="rfs-badge b-ok lane-status" data-lane-badge="10.0.0.2"><span class="k">[ok]</span> 49 ms</span>
+                        </div>
+                        <p class="lane-desc">SMBv3 · signing false · <span data-lane-count="10.0.0.2">4/4 modules ok</span></p>
+                        <div class="lane-foot">
+                            <span class="lane-meta-tag">SYSVOL · LAB-DROP</span>
+                            <span class="lane-meta-tag" data-lane-cred="10.0.0.2">alice (password)</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="lane-card is-fault-lane" data-lane="10.0.0.3" aria-pressed="false">
+                        <div class="lane-top">
+                            <div class="lane-id">
+                                <span class="lane-idx">03</span>
+                                <span class="lane-ip">10.0.0.3</span>
+                                <span class="lane-host">sql01.corp.local</span>
+                            </div>
+                            <span class="rfs-badge b-fail lane-status" data-lane-badge="10.0.0.3"><span class="k">[halt]</span> fail-limit</span>
+                        </div>
+                        <p class="lane-desc" data-lane-desc="10.0.0.3">STATUS_LOGON_FAILURE triggers --fail-limit 1 halt; lanes 01 and 02 stay intact</p>
+                        <div class="lane-foot">
+                            <span class="lane-meta-tag" data-lane-skip="10.0.0.3">1 failed · 3 skipped</span>
+                            <span class="lane-meta-tag">isolated record</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="rfs-code-card cli-card">
+                    <div class="rfs-code-head">
+                        <span class="rfs-badge b-beacon"><span class="k">[cli]</span> ad-sweep</span>
+                        <span class="rfs-code-head-meta">live flags · src/cli.rs</span>
+                        <button class="rfs-btn rfs-btn-sm rfs-btn-outline copy-btn" type="button" id="btn-copy-cmd">
+                            <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-copy"></use></svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                    <pre class="rfs-code-block cli-pre" id="live-cli-cmd" tabindex="0"></pre>
+                </div>
             </div>
-            <figcaption id="session-cap">
-                <p class="cap">The runner in this example is mocked; these are not results from a live domain. Real NetExec stdout appears beneath its module record. Parallel target execution still produces ordered, target-local reports.</p>
-                <button class="replay" type="button" data-replay="screen" hidden>Replay</button>
-            </figcaption>
-        </figure>
+
+            <div class="rack-right">
+                <div class="inspector-bar">
+                    <div class="rfs-tablist inspector-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Report output views">
+                        <button type="button" role="tab" id="tab-json" aria-selected="true" focusgroupstart>
+                            <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-file-code"></use></svg>
+                            <span id="tab-json-label">10.0.0.1/results.json</span>
+                        </button>
+                        <button type="button" role="tab" id="tab-cli" aria-selected="false">
+                            <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-terminal"></use></svg>
+                            <span>CLI Summary ([i]/[ok])</span>
+                        </button>
+                    </div>
+                    <div class="inspector-actions">
+                        <button type="button" class="rfs-btn rfs-btn-sm rfs-btn-outline copy-btn" id="btn-copy-inspector">
+                            <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-copy"></use></svg>
+                            <span id="copy-inspector-label">Copy JSON</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="inspector-panels">
+                    <div role="tabpanel" id="panel-json" aria-labelledby="tab-json">
+                        <div class="rfs-code-card inspector-card">
+                            <div class="rfs-code-head">
+                                <span class="rfs-badge b-steel"><span class="k">[json]</span> <span id="json-file-badge">10.0.0.1 · TargetReport</span></span>
+                                <span class="rfs-code-head-meta" id="json-meta-text">schema_version 1 · redacted</span>
+                            </div>
+                            <pre class="rfs-code-block inspector-pre" id="json-output" tabindex="0"></pre>
+                        </div>
+                    </div>
+
+                    <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden="until-found">
+                        <div class="rfs-code-card inspector-card">
+                            <div class="rfs-code-head">
+                                <span class="rfs-badge b-beacon"><span class="k">[stdout]</span> Console::report</span>
+                                <span class="rfs-code-head-meta" id="cli-meta-text">NO_COLOR safe · exit 1</span>
+                            </div>
+                            <pre class="rfs-code-block inspector-pre" id="cli-output" tabindex="0"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="inspector-note" id="redact-note">
+                    <strong>Redaction boundary:</strong> Real <code>ad-sweep</code> runs always replace supplied passwords, NT hashes, and AES keys with <code>[REDACTED]</code> in <code>src/netexec.rs</code> and <code>src/credential.rs</code> before serialization. Toggling <strong>Redact secrets</strong> off previews raw mocked lab output so you can verify what the boundary scrubs.
+                </p>
+            </div>
+        </div>
     </div>
 </section>
 
-<section class="card ref" id="what" aria-labelledby="what-h">
-    <h2 id="what-h">What's in it</h2>
-    <p class="intro">The initial boundary is deliberate: <code>target-info</code>, <code>shares</code>, <code>users</code>, and <code>groups</code>. More modules require fixtures and dispatch tests before they appear in the interface. See the <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">usage and CLI reference</a> for full flag, target, and exit-code details.</p>
-    <div class="cols">
-        <ul class="ck spec">
-            <li><span class="ch">Bounded targets</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--max-targets</code></span>
-                <p class="why">IPv4 and IPv6 CIDR sizes are calculated before iteration. Ordinary hyphenated hostnames stay valid, while malformed range octets are rejected.</p></li>
-            <li><span class="ch">Credential control</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>-C</code></span>
-                <p class="why">Passwords, NT hashes, AES keys, credential caches, and anonymous sessions normalize into one model. Secret whitespace is preserved and conflicting modes fail before launch.</p></li>
-            <li><span class="ch">Failure budget</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--fail-limit</code></span>
-                <p class="why">Recorded authentication failures plus in-flight attempts never exceed the configured limit. A limit of one serializes attempts across all target workers.</p></li>
-            <li><span class="ch">Central commands</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--nxc</code></span>
-                <p class="why">Every module receives the same SMB port, DNS server, DNS-over-TCP, verbosity, and process-deadline settings. There is no hidden direct-socket prescan.</p></li>
-        </ul>
-        <ul class="ck spec">
-            <li><span class="ch">Isolated reports</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--json</code></span>
-                <p class="why">Target identity, module output, duration, exit status, and errors stay together. New reports use owner-only permissions on Unix and never overwrite an existing file.</p></li>
-            <li><span class="ch">Cancellation</span><span class="ld" aria-hidden="true"></span><span class="rs">Ctrl+C</span>
-                <p class="why">Queued targets do not start after cancellation, and tracked direct children are terminated. NetExec subprocess-tree handling remains an integration-test item.</p></li>
-            <li><span class="ch">RFS terminal output</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>NO_COLOR</code></span>
-                <p class="why">Steel, Beacon Orange, Mint, Amber, and Signal Crimson follow the RFS terminal standard. Bracketed statuses remain meaningful without color or a TTY.</p></li>
-        </ul>
+<section class="section-band" id="modules" aria-labelledby="modules-h">
+    <div class="band-head">
+        <p class="eyebrow">IMPLEMENTED SCOPE · SRC/CLI.RS</p>
+        <h2 class="section-title" id="modules-h">Four Verified SMB Modules</h2>
+        <p class="band-intro">Pass <code>--module</code> (or <code>--modules</code>) repeatedly or comma-separated. Every module shares one centralized <code>build_nxc_command</code> boundary so SMB port, DNS server, DNS-over-TCP, verbosity, and process timeouts stay consistent across hosts.</p>
+    </div>
+
+    <div class="module-grid">
+        <article class="rfs-card module-card">
+            <div class="module-badges">
+                <span class="rfs-badge b-steel"><span class="k">[default]</span> target-info</span>
+                <span class="rfs-badge b-ok"><span class="k">[anon]</span> no auth needed</span>
+            </div>
+            <h3 class="module-name">target-info</h3>
+            <p class="module-flag">NetExec flag: <code>(base smb probe)</code></p>
+            <p class="module-desc">Captures SMB host identity, Windows build string, domain name, SMB signing posture, and SMBv1 exposure. Selected automatically when <code>--module</code> is omitted.</p>
+        </article>
+
+        <article class="rfs-card module-card">
+            <div class="module-badges">
+                <span class="rfs-badge b-beacon"><span class="k">[--shares]</span> shares</span>
+                <span class="rfs-badge b-warn"><span class="k">[auth]</span> anon or cred</span>
+            </div>
+            <h3 class="module-name">shares</h3>
+            <p class="module-flag">NetExec flag: <code>--shares</code></p>
+            <p class="module-desc">Enumerates SMB share names, read/write access permissions, and share comments per target. Supports anonymous guest checks or authenticated domain and local sessions.</p>
+        </article>
+
+        <article class="rfs-card module-card">
+            <div class="module-badges">
+                <span class="rfs-badge b-beacon"><span class="k">[--users]</span> users</span>
+                <span class="rfs-badge b-warn"><span class="k">[auth]</span> cred required</span>
+            </div>
+            <h3 class="module-name">users</h3>
+            <p class="module-flag">NetExec flag: <code>--users</code></p>
+            <p class="module-desc">Enumerates Active Directory or local user accounts over SMB using password (<code>-p</code>), NT/LM:NT hash (<code>-H</code>), Kerberos AES key (<code>--aes-key</code>), or credential cache (<code>--use-kcache</code>).</p>
+        </article>
+
+        <article class="rfs-card module-card">
+            <div class="module-badges">
+                <span class="rfs-badge b-beacon"><span class="k">[--groups]</span> groups</span>
+                <span class="rfs-badge b-warn"><span class="k">[auth]</span> cred required</span>
+            </div>
+            <h3 class="module-name">groups</h3>
+            <p class="module-flag">NetExec flag: <code>--groups</code></p>
+            <p class="module-desc">Enumerates SMB security groups and domain group listings into each target's isolated <code>modules</code> array, preserving exit status, timing, and redacted output.</p>
+        </article>
     </div>
 </section>
 
-<section class="card ref" id="tested" aria-labelledby="tested-h">
-    <h2 id="tested-h">Tested on</h2>
-    <p class="intro">The test suite uses real binary checks and a mocked NetExec runner. That distinction matters: unit tests cannot prove directory results or third-party protocol compatibility.</p>
-    <div class="cols">
-        <ul class="ck" aria-label="Checks run">
-            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Windows regression suite</span><span class="ld" aria-hidden="true"></span><span class="rs">39 passed</span>
-                <p class="why">The 39 active tests cover target and credential fixtures, redaction, failure-budget concurrency, ordered reports, JSON safety, real CLI exit codes, and direct-child timeout/cancellation.</p></li>
-            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Kali Linux regression suite</span><span class="ld" aria-hidden="true"></span><span class="rs">40 passed</span>
-                <p class="why">The 40 active tests passed inside Kali WSL with Rust 1.100.0, including owner-only report permissions. The isolated subprocess helper is intentionally excluded from ordinary test runs.</p></li>
-            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Rust quality gates</span><span class="ld" aria-hidden="true"></span><span class="rs">Passed</span>
-                <p class="why"><code>cargo fmt --check</code>, strict Clippy with warnings denied, and the full test suite passed on Windows and Kali. Windows and Ubuntu CI run the same gates.</p></li>
-            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Documentation browser checks</span><span class="ld" aria-hidden="true"></span><span class="rs">Passed</span>
-                <p class="why">Dark and light themes, four viewport widths, navigation, clipboard controls, replay, touch targets, network requests, and console output were checked in Chromium.</p></li>
-        </ul>
-        <ul class="ck" aria-label="Verification gaps">
-            <li data-state="open"><span class="box" aria-hidden="true"></span><span class="ch">NetExec CLI integration</span><span class="ld" aria-hidden="true"></span><span class="rs">Not run</span>
-                <p class="why">The isolated Kali source install could not build netifaces and arc4 because the Python development header was missing. No runnable NetExec installation or live directory target was tested.</p></li>
-            <li data-state="open"><span class="box" aria-hidden="true"></span><span class="ch">Proxy and macOS runtime</span><span class="ld" aria-hidden="true"></span><span class="rs">Not run</span>
-                <p class="why">Proxy routing is not exposed in this slice. macOS is neither built nor tested by the initial CI matrix.</p></li>
-        </ul>
+<section class="section-band" id="syntax" aria-labelledby="syntax-h">
+    <div class="band-head">
+        <p class="eyebrow">BOUNDED INPUTS &amp; OPERATOR SAFETY</p>
+        <h2 class="section-title" id="syntax-h">Target Syntax &amp; Execution Guardrails</h2>
+    </div>
+
+    <div class="split-two">
+        <article class="rfs-card detail-card">
+            <span class="rfs-badge b-steel"><span class="k">[targets]</span> src/target.rs</span>
+            <h3 class="card-title">Bounded Target Expansion</h3>
+            <p class="card-copy">Expansion size is computed arithmetically before any address is allocated. Oversize networks fail fast with exit code <code>2</code> instead of exhausting memory. Results are deduplicated in original input order.</p>
+            <dl class="rfs-kv">
+                <div class="rfs-kv-row">
+                    <dt>Single host</dt>
+                    <dd><code>10.0.0.10</code> · <code>2001:db8::1</code> · <code>dc01-prod</code></dd>
+                </div>
+                <div class="rfs-kv-row">
+                    <dt>IPv4 short range</dt>
+                    <dd><code>10.0.0.1-20</code> (last octet 0–255)</dd>
+                </div>
+                <div class="rfs-kv-row">
+                    <dt>Full IP range</dt>
+                    <dd><code>10.0.0.1-10.0.0.20</code> (same family)</dd>
+                </div>
+                <div class="rfs-kv-row">
+                    <dt>CIDR network</dt>
+                    <dd><code>10.0.0.0/24</code> (IPv4 <code>/30</code> and wider omit net &amp; broadcast)</dd>
+                </div>
+                <div class="rfs-kv-row">
+                    <dt>Target file</dt>
+                    <dd><code>targets.txt</code> (UTF-8, skips blanks &amp; <code>#</code> comments)</dd>
+                </div>
+                <div class="rfs-kv-row">
+                    <dt>Default cap</dt>
+                    <dd><code>65,536</code> hosts (lower via <code>--max-targets 1..=65536</code>)</dd>
+                </div>
+            </dl>
+        </article>
+
+        <article class="rfs-card detail-card">
+            <span class="rfs-badge b-beacon"><span class="k">[guardrails]</span> src/app.rs · src/netexec.rs</span>
+            <h3 class="card-title">Operator Safety Controls</h3>
+            <p class="card-copy">Targets may run concurrently up to <code>--workers</code> (<code>1..=64</code>, default <code>4</code>), while credential attempts stay strictly sequential per host. No direct-socket prescan or implicit roasting runs behind your back.</p>
+            <ul class="guardrail-list">
+                <li>
+                    <span class="rfs-badge b-fail"><span class="k">[--fail-limit]</span> Auth budget</span>
+                    <p>Recorded auth failures (<code>STATUS_LOGON_FAILURE</code>, <code>STATUS_ACCOUNT_LOCKED_OUT</code>, <code>STATUS_ACCOUNT_DISABLED</code>, and related SMB errors) plus in-flight attempts never exceed <code>COUNT</code>. Setting <code>--fail-limit 1</code> serializes attempts across workers.</p>
+                </li>
+                <li>
+                    <span class="rfs-badge b-steel"><span class="k">[-C]</span> Sequential credentials</span>
+                    <p>Tries <code>user:password</code> or <code>user:hash</code> lines one at a time per target, preserving password whitespace and stopping after the first credential completes all selected modules unless <code>--continue-on-success</code> is explicit.</p>
+                </li>
+                <li>
+                    <span class="rfs-badge b-ok"><span class="k">[REDACTED]</span> Secret scrubbing &amp; reports</span>
+                    <p>Passwords, NT hashes, and AES keys are redacted at the central NetExec command and output boundaries. <code>--output PATH</code> uses <code>create_new</code> (<code>0600</code> on Unix) and never overwrites an existing report.</p>
+                </li>
+                <li>
+                    <span class="rfs-badge b-warn"><span class="k">[exit]</span> Exit codes &amp; Ctrl+C</span>
+                    <p>Exit <code>0</code> on complete success, <code>1</code> on runtime, partial, or cancelled runs, and <code>2</code> on invalid CLI usage. Ctrl+C stops queued work and terminates tracked direct children; <code>NO_COLOR</code>, <code>TERM=dumb</code>, and <code>--no-color</code> strip ANSI escapes.</p>
+                </li>
+            </ul>
+        </article>
     </div>
 </section>
 
-<section class="card ref limits" id="issues" aria-labelledby="issues-h">
-    <h2 id="issues-h">Known issues</h2>
-    <ul class="plain">
-        <li>Scope is currently four SMB enumeration modules (<code>target-info</code>, <code>shares</code>, <code>users</code>, and <code>groups</code>). Additional enumeration modules, non-SMB protocols, proxy routing, certificate authentication, and copy-paste exports are not implemented yet.</li>
-        <li>The failure budget only counts recognized NetExec authentication error strings. It is not an account-lockout prevention guarantee; validate classification and domain policy behavior in a dedicated lab.</li>
-        <li>Direct child cancellation is tested; descendant processes and proxy wrappers require additional Windows and Linux integration coverage.</li>
-        <li>Reports can contain sensitive usernames, hostnames, and directory findings even though supplied password, hash, and AES-key values are redacted.</li>
-        <li>The <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">usage reference</a> records verification gaps, operator behavior, and acceptance boundaries.</li>
-    </ul>
+<section class="section-band" id="tested" aria-labelledby="tested-h">
+    <div class="band-head">
+        <p class="eyebrow">VERIFICATION &amp; KNOWN LIMITS</p>
+        <h2 class="section-title" id="tested-h">Tested On &amp; Scope Boundaries</h2>
+        <p class="band-intro">Automated checks validate the real binary against a mocked NetExec runner. Mocked tests prove argument handling, concurrency safety, redaction, and report structure, but do not substitute for live directory testing.</p>
+    </div>
+
+    <div class="split-two">
+        <article class="rfs-card detail-card">
+            <span class="rfs-badge b-ok"><span class="k">[ok]</span> Verified checks</span>
+            <h3 class="card-title">Tested Platforms &amp; Gates</h3>
+            <dl class="rfs-kv">
+                <div class="rfs-kv-row">
+                    <dt>Windows · Rust 1.100.0</dt>
+                    <dd>39 active tests passed (mocked runner)</dd>
+                </div>
+                <div class="rfs-kv-row">
+                    <dt>Kali Linux WSL · Rust 1.100.0</dt>
+                    <dd>40 active tests passed (incl. Unix 0600 mode)</dd>
+                </div>
+                <div class="rfs-kv-row">
+                    <dt>Quality gates</dt>
+                    <dd><code>cargo fmt</code> · Clippy <code>-D warnings</code> · locked tests</dd>
+                </div>
+                <div class="rfs-kv-row">
+                    <dt>Coverage areas</dt>
+                    <dd>Target bounds, redaction, fail-limit, exit codes, Ctrl+C</dd>
+                </div>
+            </dl>
+        </article>
+
+        <article class="rfs-card detail-card limits-card">
+            <span class="rfs-badge b-warn"><span class="k">[!]</span> Open gaps &amp; limits</span>
+            <h3 class="card-title">Known Issues &amp; Scope</h3>
+            <ul class="limits-list">
+                <li><strong>Untested environments:</strong> Live Active Directory targets, runnable NetExec <code>1.5.x</code> protocol behavior, proxied routing, and macOS builds are not yet verified.</li>
+                <li><strong>Failure budget caveat:</strong> <code>--fail-limit</code> relies on recognized NetExec authentication error strings and is not an account-lockout prevention guarantee. Validate domain policy behavior in a dedicated lab.</li>
+                <li><strong>Subprocess trees:</strong> Direct-child cancellation is tested; descendant subprocess trees and proxy wrappers still require Windows and Linux integration coverage.</li>
+                <li><strong>Report sensitivity:</strong> Although passwords, hashes, and AES keys are redacted, saved JSON reports still contain usernames, hostnames, share names, and directory findings.</li>
+            </ul>
+            <p class="limits-link">Full flag tables and operator notes live in <a class="rfs-link-prose" href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">docs/USAGE.md</a>.</p>
+        </article>
+    </div>
 </section>
+
 </main>
 
 <footer class="wrap foot">
     <p>MIT. For authorized security testing with explicit written permission only.</p>
-    <p><a href="https://github.com/Real-Fruit-Snacks/ad-sweep">Source</a> · <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">Usage</a> · <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/SECURITY.md">Security</a> · <a href="https://real-fruit-snacks.github.io/">RFS</a></p>
+    <p class="foot-links">
+        <a href="https://github.com/Real-Fruit-Snacks/ad-sweep">Source</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">Usage</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/CHANGELOG.md">Changelog</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/SECURITY.md">Security</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://real-fruit-snacks.github.io/">RFS</a>
+    </p>
 </footer>
 </div>
 
-<div id="rfs-toast" class="rfs-toast is-ok" popover="manual" role="status" aria-live="polite"></div>
+<div class="rfs-toast-region" role="region" aria-label="Notifications">
+    <div id="rfs-toast" class="rfs-toast is-ok" popover="manual">
+        <span class="toast-body" id="rfs-toast-body"></span>
+        <button type="button" class="rfs-toast-close" id="rfs-toast-close" popovertarget="rfs-toast" popovertargetaction="hide" aria-label="Dismiss notification">
+            <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-close"></use></svg>
+        </button>
+    </div>
+</div>
+<div class="sr-only" id="rfs-live-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
 <script src="script.js"></script>
 </body>
 </html>
