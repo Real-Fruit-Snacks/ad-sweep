@@ -27,6 +27,7 @@ ad-sweep 10.0.0.1-2 --module target-info
 - [Usage, CLI Reference & Known Issues](docs/USAGE.md)
 - [Replacement Audit](docs/MAELSTROM-AUDIT.md)
 - [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+- [Issues](https://github.com/Real-Fruit-Snacks/ad-sweep/issues): questions and bug reports
 
 ## License
 
