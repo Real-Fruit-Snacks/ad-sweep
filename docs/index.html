@@ -36,6 +36,7 @@
 })(document.documentElement);
 </script>
 <link rel="preload" href="fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="rfs.css">
 <link rel="stylesheet" href="rfs-components.css">
@@ -196,51 +197,51 @@
 
                 <div class="lane-list" role="group" aria-label="Target execution lanes">
                     <button type="button" class="lane-card" data-lane="10.0.0.1" aria-pressed="true">
-                        <div class="lane-top">
-                            <div class="lane-id">
+                        <span class="lane-top">
+                            <span class="lane-id">
                                 <span class="lane-idx">01</span>
                                 <span class="lane-ip">10.0.0.1</span>
                                 <span class="lane-host">dc01.corp.local</span>
-                            </div>
+                            </span>
                             <span class="rfs-badge b-ok lane-status" data-lane-badge="10.0.0.1"><span class="k">[ok]</span> 54 ms</span>
-                        </div>
-                        <p class="lane-desc">SMBv3 · signing required · <span data-lane-count="10.0.0.1">4/4 modules ok</span></p>
-                        <div class="lane-foot">
+                        </span>
+                        <span class="lane-desc">SMBv3 · signing required · <span data-lane-count="10.0.0.1">4/4 modules ok</span></span>
+                        <span class="lane-foot">
                             <span class="lane-meta-tag">Windows Server 2022</span>
                             <span class="lane-meta-tag" data-lane-cred="10.0.0.1">alice (password)</span>
-                        </div>
+                        </span>
                     </button>
 
                     <button type="button" class="lane-card" data-lane="10.0.0.2" aria-pressed="false">
-                        <div class="lane-top">
-                            <div class="lane-id">
+                        <span class="lane-top">
+                            <span class="lane-id">
                                 <span class="lane-idx">02</span>
                                 <span class="lane-ip">10.0.0.2</span>
                                 <span class="lane-host">fs01.corp.local</span>
-                            </div>
+                            </span>
                             <span class="rfs-badge b-ok lane-status" data-lane-badge="10.0.0.2"><span class="k">[ok]</span> 49 ms</span>
-                        </div>
-                        <p class="lane-desc">SMBv3 · signing false · <span data-lane-count="10.0.0.2">4/4 modules ok</span></p>
-                        <div class="lane-foot">
+                        </span>
+                        <span class="lane-desc">SMBv3 · signing false · <span data-lane-count="10.0.0.2">4/4 modules ok</span></span>
+                        <span class="lane-foot">
                             <span class="lane-meta-tag">SYSVOL · LAB-DROP</span>
                             <span class="lane-meta-tag" data-lane-cred="10.0.0.2">alice (password)</span>
-                        </div>
+                        </span>
                     </button>
 
                     <button type="button" class="lane-card is-fault-lane" data-lane="10.0.0.3" aria-pressed="false">
-                        <div class="lane-top">
-                            <div class="lane-id">
+                        <span class="lane-top">
+                            <span class="lane-id">
                                 <span class="lane-idx">03</span>
                                 <span class="lane-ip">10.0.0.3</span>
                                 <span class="lane-host">sql01.corp.local</span>
-                            </div>
+                            </span>
                             <span class="rfs-badge b-fail lane-status" data-lane-badge="10.0.0.3"><span class="k">[halt]</span> fail-limit</span>
-                        </div>
-                        <p class="lane-desc" data-lane-desc="10.0.0.3">STATUS_LOGON_FAILURE triggers --fail-limit 1 halt; lanes 01 and 02 stay intact</p>
-                        <div class="lane-foot">
+                        </span>
+                        <span class="lane-desc" data-lane-desc="10.0.0.3">STATUS_LOGON_FAILURE triggers --fail-limit 1 halt; lanes 01 and 02 stay intact</span>
+                        <span class="lane-foot">
                             <span class="lane-meta-tag" data-lane-skip="10.0.0.3">1 failed · 3 skipped</span>
                             <span class="lane-meta-tag">isolated record</span>
-                        </div>
+                        </span>
                     </button>
                 </div>
 
@@ -471,17 +472,13 @@
 
 <footer class="wrap foot">
     <p>MIT. For authorized security testing with explicit written permission only.</p>
-    <p class="foot-links">
+    <nav class="foot-links" aria-label="Project links">
         <a href="https://github.com/Real-Fruit-Snacks/ad-sweep">Source</a>
-        <span aria-hidden="true">·</span>
         <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/docs/USAGE.md">Usage</a>
-        <span aria-hidden="true">·</span>
         <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/CHANGELOG.md">Changelog</a>
-        <span aria-hidden="true">·</span>
         <a href="https://github.com/Real-Fruit-Snacks/ad-sweep/blob/main/SECURITY.md">Security</a>
-        <span aria-hidden="true">·</span>
         <a href="https://real-fruit-snacks.github.io/">RFS</a>
-    </p>
+    </nav>
 </footer>
 </div>
 
