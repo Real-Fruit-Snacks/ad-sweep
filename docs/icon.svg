@@ -10,11 +10,16 @@
   <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-rise)" opacity=".72" />
   <rect x=".625" y=".625" width="62.75" height="62.75" rx="13.375" fill="none" stroke="#374653" stroke-width="1.25" />
   <g id="app-sym-ad-sweep">
-    <path fill="#F06E2B" d="M32 10 44 26H20Z"/>
-    <path fill="#FFD08A" d="M32 10 20 26H32Z"/>
-    <path fill="#F5F7F9" d="M24 29H40L50 40H14Z"/>
-    <path fill="#74B8E8" d="M24 29H32V40H14Z"/>
-    <path fill="#74B8E8" d="M20 43H44L54 54H10Z"/>
-    <path fill="#245D85" d="M20 43H32V54H10Z"/>
+    <path fill="#F06E2B" d="M28 43H36V54H28Z"/>
+    <path fill="#FF9254" d="M32 43H36V54H32Z"/>
+    <path fill="#245D85" d="M19 38 32 41 45 38 54 47 32 50 10 47Z"/>
+    <path fill="#74B8E8" d="M32 41 45 38 54 47 32 50Z"/>
+    <path fill="#B5DDF7" d="M32 50 45 45 54 47Z"/>
+    <path fill="#74B8E8" d="M22 27 32 30 42 27 50 35 32 39 14 35Z"/>
+    <path fill="#F5F7F9" d="M32 30 42 27 50 35 32 39Z"/>
+    <path fill="#3883AE" d="M14 35 22 27 27 28.5 20 34Z"/>
+    <path fill="#F06E2B" d="M32 10 45 24 32 28 19 24Z"/>
+    <path fill="#FFBA68" d="M32 10 45 24 32 28Z"/>
+    <path fill="#F5F7F9" d="M32 10 45 24 41 25.23Z"/>
   </g>
 </svg>
