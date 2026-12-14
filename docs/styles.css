@@ -1098,3 +1098,45 @@ a {
         overflow: visible;
     }
 }
+
+/* Use the illustration half of the cover. Keep the heading as live text. */
+@media screen and (forced-colors: none) {
+  @supports (font-size: 1cqi) {
+    .hero-copy {
+      container-type: inline-size;
+    }
+    @container (min-width: 15rem) {
+      .hero-copy > h1.hero-title {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-block-size: min(40cqi, 19.5rem);
+        padding-inline-end: 50%;
+        font: 800 clamp(1.25rem, 10.79cqi, 5rem)/1 var(--rfs-font-display);
+        letter-spacing: .035em;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+      }
+      .hero-copy > h1.hero-title::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: min(52%, 25.3rem);
+        border-radius: 0 8px 8px 0;
+        background: url("assets/cover-dark.png") right center / 186% auto no-repeat;
+        mask-image: linear-gradient(to right in oklab, transparent, #000 20%);
+        pointer-events: none;
+      }
+      .hero-copy > h1.hero-title::after {
+        width: min(94%, 4.356em);
+        height: clamp(2px, .055em, 4px);
+        margin-top: .28em;
+        background: var(--rfs-horizon-rule);
+      }
+      [data-theme="light"] .hero-copy > h1.hero-title::before {
+        background-image: url("assets/cover-light.png");
+      }
+    }
+  }
+}
