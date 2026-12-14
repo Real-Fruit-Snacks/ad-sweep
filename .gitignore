@@ -3,3 +3,7 @@
 *.jsonl
 *.log
 .DS_Store
+
+# Local maintainer instructions
+AGENTS.md
+AGENTS.override.md
