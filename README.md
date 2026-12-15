@@ -4,7 +4,7 @@ Runs isolated Active Directory enumeration with NetExec
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img src="docs/assets/cover-light.svg" alt="Ad Sweep. A folded steel pine with a sunlit crown above the alpine lake." width="100%">
+  <img src="docs/assets/cover-light.svg" alt="Ad Sweep. Golden light reaches a snowy lookout and the tall firs on either side of its winding trail." width="100%">
 </picture>
 
 ```sh
